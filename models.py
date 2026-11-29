@@ -61,6 +61,21 @@ class Cabai:
             )
         self.__total_panen_kg += berat_kg
 
+    def perbarui(self, umur_hari=None, tinggi_cm=None):
+        """Ubah umur dan/atau tinggi. Jika salah satu tidak valid, tidak ada yang berubah."""
+        umur_lama = self.umur_hari
+        tinggi_lama = self.tinggi_cm
+        try:
+            if umur_hari is not None:
+                self.umur_hari = umur_hari
+            if tinggi_cm is not None:
+                self.tinggi_cm = tinggi_cm
+        except ValueError:
+            # Kembalikan ke nilai semula, lalu teruskan error ke pemanggil
+            self.umur_hari = umur_lama
+            self.tinggi_cm = tinggi_lama
+            raise
+
     def estimasi_panen(self):
         """Estimasi umur panen (hari). Akan di-override tiap jenis."""
         return 100
