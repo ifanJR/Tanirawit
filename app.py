@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from models import CabaiRawit, CabaiKeriting, CabaiBesar
 
 app = Flask(__name__)
@@ -67,6 +67,26 @@ def tambah_cabai():
     return jsonify(cabai.to_dict()), 201
 
 
+@app.route("/cabai/<int:id>", methods=["PUT"])
+def ubah_cabai(id):
+    cabai = cari_cabai(id)
+    if cabai is None:
+        return jsonify({"error": f"Tanaman dengan id {id} tidak ditemukan"}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or all(
+        data.get(k) is None for k in ("umur_hari", "tinggi_cm")
+    ):
+        return jsonify({"error": "Isi umur_hari atau tinggi_cm yang ingin diubah"}), 400
+
+    try:
+        cabai.perbarui(data.get("umur_hari"), data.get("tinggi_cm"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+    return jsonify(cabai.to_dict()), 200
+
+
 @app.route("/cabai/<int:id>/panen", methods=["PUT"])
 def catat_panen(id):
     cabai = cari_cabai(id)
@@ -92,6 +112,11 @@ def hapus_cabai(id):
         return jsonify({"error": f"Tanaman dengan id {id} tidak ditemukan"}), 404
     daftar_cabai.remove(cabai)
     return jsonify({"pesan": f"Tanaman dengan id {id} berhasil dihapus"}), 200
+
+
+@app.route("/")
+def halaman_utama():
+    return send_from_directory("static", "index.html")
 
 
 # Error handler global: semua error tetap dibalas dalam format JSON
