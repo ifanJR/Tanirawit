@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tanirawit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #111111;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .wadah {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Header utama */
+    .kepala {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .judul-utama {
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: clamp(56px, 10vw, 120px);
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+      color: #111111;
+      text-transform: lowercase;
+    }
+
+    .stiker {
+      display: inline-block;
+      background-color: #E62E17;
+      color: #FFFFFF;
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 8px 14px;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      transform: rotate(-6deg);
+    }
+
+    /* Panel status hasil request API */
+    .strip-status {
+      width: 100%;
+      min-height: 84px;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      word-break: break-word;
+    }
+
+    .status-netral {
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    .status-sukses {
+      background-color: #C8F031;
+      color: #111111;
+    }
+
+    .status-gagal {
+      background-color: #E62E17;
+      color: #FFFFFF;
+    }
+
+    .kode-status {
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 34px;
+      line-height: 1;
+      padding: 4px 14px;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    .status-gagal .kode-status {
+      background-color: #FFFFFF;
+      color: #E62E17;
+    }
+
+    .info-endpoint {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: inherit;
+    }
+
+    .pesan-api {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: left;
+      color: inherit;
+    }
+
+    /* Panel form tanam */
+    .panel-tanam {
+      width: 100%;
+      background-color: #C8F031;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 18px 22px;
+    }
+
+    .judul-seksi {
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      margin-bottom: 14px;
+      color: #111111;
+    }
+
+    .form-baris {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .kelompok-input {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kelompok-input label {
+      font-weight: 700;
+      font-size: 14px;
+      color: #111111;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 10px 12px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    input[type="text"]:focus-visible,
+    select:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #E62E17;
+      outline-offset: 2px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 10px 16px;
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      color: #111111;
+      background-color: #FFFFFF;
+    }
+
+    button:active {
+      transform: translate(4px, 4px);
+      box-shadow: none;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .tombol-utama {
+      background-color: #E62E17;
+      color: #FFFFFF;
+    }
+
+    .tombol-buang {
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    /* Grid kartu tanaman */
+    #wadah-daftar {
+      width: 100%;
+    }
+
+    .grid-cabai {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
+
+    .kartu {
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kartu-atas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nama-cabai {
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      color: #111111;
+    }
+
+    .tag-fase {
+      background-color: #FFD60A;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .bingkai-progres {
+      width: 100%;
+      height: 14px;
+      background-color: #FFFFFF;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .isi-progres {
+      height: 100%;
+      background-color: #E62E17;
+    }
+
+    .detail-tanaman {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .form-ubah {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .baris-input-ubah {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .aksi-ubah {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .baris-aksi {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .baris-aksi input[type="text"] {
+      flex: 1 1 90px;
+      min-width: 80px;
+    }
+
+    .pesan-kosong {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 3px solid #111111;
+      border-radius: 6px;
+      box-shadow: 6px 6px 0 #111111;
+      padding: 24px;
+      font-weight: 700;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .wadah {
+        padding: 20px 14px 36px;
+      }
+
+      .form-baris {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wadah">
+    <header class="kepala">
+      <h1 class="judul-utama">tanirawit</h1>
+      <span class="stiker">api cabai</span>
+    </header>
+
+    <div id="strip-status" class="strip-status status-netral" role="status" aria-live="polite">
+      <span id="status-kode" class="kode-status">-</span>
+      <span id="status-endpoint" class="info-endpoint"></span>
+      <span id="status-pesan" class="pesan-api">Siap. Hasil setiap aksi akan muncul di sini.</span>
+    </div>
+
+    <section class="panel-tanam">
+      <h2 class="judul-seksi">Tanam cabai baru</h2>
+      <form id="form-tanam" class="form-baris" novalidate>
+        <div class="kelompok-input">
+          <label for="input-jenis">Jenis cabai</label>
+          <select id="input-jenis">
+            <option value="">Pilih jenis</option>
+            <option value="rawit">Cabai rawit</option>
+            <option value="keriting">Cabai keriting</option>
+            <option value="besar">Cabai besar</option>
+          </select>
+        </div>
+
+        <div class="kelompok-input">
+          <label for="input-umur">Umur (hari)</label>
+          <input id="input-umur" type="text" placeholder="Contoh: 25">
+        </div>
+
+        <div class="kelompok-input">
+          <label for="input-tinggi">Tinggi (cm)</label>
+          <input id="input-tinggi" type="text" placeholder="Contoh: 18.5">
+        </div>
+
+        <button type="submit" class="tombol-utama">Tanam</button>
+      </form>
+    </section>
+
+    <main id="wadah-daftar"></main>
+  </div>
+
+  <script>
+    const elStrip = document.getElementById("strip-status");
+    const elKode = document.getElementById("status-kode");
+    const elEndpoint = document.getElementById("status-endpoint");
+    const elPesan = document.getElementById("status-pesan");
+    const wadahDaftar = document.getElementById("wadah-daftar");
+    const formTanam = document.getElementById("form-tanam");
+
+    // Ubah teks input: kosong -> undefined, angka valid -> Number, lainnya -> teks asli
+    function bacaNilai(teks) {
+      const bersih = teks.trim();
+      if (bersih === "") return undefined;
+      const angka = Number(bersih);
+      return Number.isNaN(angka) ? bersih : angka;
+    }
+
+    // Perbarui tampilan panel status (netral / sukses / gagal)
+    function tampilkanStatus(kode, method, path, pesan, sukses) {
+      elStrip.className = "strip-status " + (sukses ? "status-sukses" : "status-gagal");
+      elKode.textContent = String(kode);
+      elEndpoint.textContent = method + " " + path;
+      elPesan.textContent = pesan;
+    }
+
+    // Satu fungsi umum untuk mengirim request ke API dan mencatat ke panel status
+    async function kirimRequest(method, path, bodyObj, catatKeStrip = true) {
+      try {
+        const opsi = { method: method, headers: {} };
+        if (bodyObj !== undefined) {
+          opsi.headers["Content-Type"] = "application/json";
+          opsi.body = JSON.stringify(bodyObj);
+        }
+
+        const res = await fetch(path, opsi);
+        const data = await res.json();
+
+        if (catatKeStrip) {
+          let pesan = "OK";
+          if (data && typeof data === "object" && !Array.isArray(data)) {
+            if (data.error) {
+              pesan = data.error;
+            } else if (data.pesan) {
+              pesan = data.pesan;
+            } else if (data.jenis) {
+              pesan = "Cabai " + data.jenis + " #" + data.id + " (" + data.fase + ")";
+            }
+          } else if (Array.isArray(data)) {
+            pesan = data.length + " tanaman dimuat";
+          }
+          tampilkanStatus(res.status, method, path, pesan, res.ok);
+        }
+
+        return { ok: res.ok, status: res.status, data: data };
+      } catch (err) {
+        tampilkanStatus("Gagal", method, path, "Server tidak dapat dihubungi", false);
+        return { ok: false, status: 0, data: null };
+      }
+    }
+
+    // Buat kartu tanaman menggunakan createElement & textContent (tanpa innerHTML)
+    function buatKartuCabai(item) {
+      const kartu = document.createElement("article");
+      kartu.className = "kartu";
+
+      const atas = document.createElement("div");
+      atas.className = "kartu-atas";
+
+      const judul = document.createElement("h3");
+      judul.className = "nama-cabai";
+      judul.textContent = "Cabai " + item.jenis;
+
+      const tagFase = document.createElement("span");
+      tagFase.className = "tag-fase";
+      tagFase.textContent = item.fase;
+
+      atas.appendChild(judul);
+      atas.appendChild(tagFase);
+
+      // Bilah pertumbuhan: umur_hari dibanding estimasi_panen_hari (maks 100%)
+      const bingkaiProgres = document.createElement("div");
+      bingkaiProgres.className = "bingkai-progres";
+
+      const isiProgres = document.createElement("div");
+      isiProgres.className = "isi-progres";
+      const targetPanen = Number(item.estimasi_panen_hari) || 100;
+      const persen = Math.min(100, Math.max(0, Math.round((Number(item.umur_hari) / targetPanen) * 100)));
+      isiProgres.style.width = persen + "%";
+      bingkaiProgres.appendChild(isiProgres);
+
+      const detail = document.createElement("div");
+      detail.className = "detail-tanaman";
+
+      const wadahUmurTinggi = document.createElement("div");
+      wadahUmurTinggi.className = "detail-tanaman";
+
+      const barisUmur = document.createElement("p");
+      barisUmur.textContent = "Umur: " + item.umur_hari + " / " + item.estimasi_panen_hari + " hari";
+
+      const barisTinggi = document.createElement("p");
+      barisTinggi.textContent = "Tinggi: " + item.tinggi_cm + " cm";
+
+      wadahUmurTinggi.appendChild(barisUmur);
+      wadahUmurTinggi.appendChild(barisTinggi);
+
+      // Form mode ubah umur dan tinggi (tersembunyi secara awal)
+      const formUbah = document.createElement("form");
+      formUbah.className = "form-ubah";
+      formUbah.noValidate = true;
+      formUbah.hidden = true;
+
+      const barisInputUbah = document.createElement("div");
+      barisInputUbah.className = "baris-input-ubah";
+
+      const kelompokUmur = document.createElement("div");
+      kelompokUmur.className = "kelompok-input";
+      const labelUmur = document.createElement("label");
+      labelUmur.htmlFor = "ubah-umur-" + item.id;
+      labelUmur.textContent = "Umur (hari)";
+      const inputUmurUbah = document.createElement("input");
+      inputUmurUbah.id = "ubah-umur-" + item.id;
+      inputUmurUbah.type = "text";
+      inputUmurUbah.value = String(item.umur_hari);
+      kelompokUmur.appendChild(labelUmur);
+      kelompokUmur.appendChild(inputUmurUbah);
+
+      const kelompokTinggi = document.createElement("div");
+      kelompokTinggi.className = "kelompok-input";
+      const labelTinggi = document.createElement("label");
+      labelTinggi.htmlFor = "ubah-tinggi-" + item.id;
+      labelTinggi.textContent = "Tinggi (cm)";
+      const inputTinggiUbah = document.createElement("input");
+      inputTinggiUbah.id = "ubah-tinggi-" + item.id;
+      inputTinggiUbah.type = "text";
+      inputTinggiUbah.value = String(item.tinggi_cm);
+      kelompokTinggi.appendChild(labelTinggi);
+      kelompokTinggi.appendChild(inputTinggiUbah);
+
+      barisInputUbah.appendChild(kelompokUmur);
+      barisInputUbah.appendChild(kelompokTinggi);
+
+      const aksiUbah = document.createElement("div");
+      aksiUbah.className = "aksi-ubah";
+
+      const tombolSimpan = document.createElement("button");
+      tombolSimpan.type = "submit";
+      tombolSimpan.className = "tombol-utama";
+      tombolSimpan.textContent = "Simpan";
+
+      const tombolBatal = document.createElement("button");
+      tombolBatal.type = "button";
+      tombolBatal.className = "tombol-buang";
+      tombolBatal.textContent = "Batal";
+
+      aksiUbah.appendChild(tombolSimpan);
+      aksiUbah.appendChild(tombolBatal);
+
+      formUbah.appendChild(barisInputUbah);
+      formUbah.appendChild(aksiUbah);
+
+      const barisPanen = document.createElement("p");
+      barisPanen.textContent = "Total panen: " + item.total_panen_kg + " kg";
+
+      detail.appendChild(wadahUmurTinggi);
+      detail.appendChild(formUbah);
+      detail.appendChild(barisPanen);
+
+      // Baris aksi panen, ubah, & buang
+      const barisAksi = document.createElement("div");
+      barisAksi.className = "baris-aksi";
+
+      const inputBerat = document.createElement("input");
+      inputBerat.type = "text";
+      inputBerat.placeholder = "Berat (kg)";
+      inputBerat.setAttribute("aria-label", "Berat panen kg");
+
+      const tombolPanen = document.createElement("button");
+      tombolPanen.type = "button";
+      tombolPanen.className = "tombol-utama";
+      tombolPanen.textContent = "Panen";
+      tombolPanen.addEventListener("click", async function () {
+        const payload = {};
+        const nilaiBerat = bacaNilai(inputBerat.value);
+        if (nilaiBerat !== undefined) {
+          payload.berat_kg = nilaiBerat;
+        }
+        await kirimRequest("PUT", "/cabai/" + item.id + "/panen", payload, true);
+        await muatDaftar(false);
+      });
+
+      const tombolUbah = document.createElement("button");
+      tombolUbah.type = "button";
+      tombolUbah.className = "tombol-buang";
+      tombolUbah.textContent = "Ubah";
+      tombolUbah.addEventListener("click", function () {
+        inputUmurUbah.value = String(item.umur_hari);
+        inputTinggiUbah.value = String(item.tinggi_cm);
+        wadahUmurTinggi.hidden = true;
+        formUbah.hidden = false;
+        tombolUbah.disabled = true;
+        inputUmurUbah.focus();
+      });
+
+      tombolBatal.addEventListener("click", function () {
+        formUbah.hidden = true;
+        wadahUmurTinggi.hidden = false;
+        tombolUbah.disabled = false;
+      });
+
+      formUbah.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const payload = {};
+        const nilaiUmur = bacaNilai(inputUmurUbah.value);
+        const nilaiTinggi = bacaNilai(inputTinggiUbah.value);
+        if (nilaiUmur !== undefined) {
+          payload.umur_hari = nilaiUmur;
+        }
+        if (nilaiTinggi !== undefined) {
+          payload.tinggi_cm = nilaiTinggi;
+        }
+        const hasil = await kirimRequest("PUT", "/cabai/" + item.id, payload, true);
+        if (hasil.ok) {
+          await muatDaftar(false);
+        }
+      });
+
+      const tombolBuang = document.createElement("button");
+      tombolBuang.type = "button";
+      tombolBuang.className = "tombol-buang";
+      tombolBuang.textContent = "Buang";
+      tombolBuang.addEventListener("click", async function () {
+        await kirimRequest("DELETE", "/cabai/" + item.id, undefined, true);
+        await muatDaftar(false);
+      });
+
+      barisAksi.appendChild(inputBerat);
+      barisAksi.appendChild(tombolPanen);
+      barisAksi.appendChild(tombolUbah);
+      barisAksi.appendChild(tombolBuang);
+
+      kartu.appendChild(atas);
+      kartu.appendChild(bingkaiProgres);
+      kartu.appendChild(detail);
+      kartu.appendChild(barisAksi);
+
+      return kartu;
+    }
+
+    // Ambil daftar tanaman dari GET /cabai dan render ke layar
+    async function muatDaftar(catatKeStrip = true) {
+      const hasil = await kirimRequest("GET", "/cabai", undefined, catatKeStrip);
+      if (!hasil.ok || !Array.isArray(hasil.data)) {
+        return;
+      }
+
+      wadahDaftar.replaceChildren();
+
+      if (hasil.data.length === 0) {
+        const kosong = document.createElement("p");
+        kosong.className = "pesan-kosong";
+        kosong.textContent = "Belum ada cabai. Tanam yang pertama dulu.";
+        wadahDaftar.appendChild(kosong);
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cabai";
+      for (const item of hasil.data) {
+        grid.appendChild(buatKartuCabai(item));
+      }
+      wadahDaftar.appendChild(grid);
+    }
+
+    // Kirim form tanam cabai baru ke POST /cabai
+    formTanam.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const jenis = document.getElementById("input-jenis").value.trim();
+      const umur = bacaNilai(document.getElementById("input-umur").value);
+      const tinggi = bacaNilai(document.getElementById("input-tinggi").value);
+
+      const payload = {};
+      if (jenis !== "") payload.jenis = jenis;
+      if (umur !== undefined) payload.umur_hari = umur;
+      if (tinggi !== undefined) payload.tinggi_cm = tinggi;
+
+      const hasil = await kirimRequest("POST", "/cabai", payload, true);
+      if (hasil.ok) {
+        formTanam.reset();
+      }
+      await muatDaftar(false);
+    });
+
+    // Muat daftar saat halaman pertama kali dibuka
+    muatDaftar(true);
+  </script>
+</body>
+
+</html>
