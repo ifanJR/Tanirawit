@@ -38,6 +38,29 @@ class Cabai:
         # Hanya bisa dibaca dari luar class
         return self.__total_panen_kg
 
+    def cek_fase(self):
+        """Tentukan fase tumbuh berdasarkan umur tanaman (percabangan)."""
+        if self.umur_hari <= 20:
+            return "bibit"
+        elif self.umur_hari <= 50:
+            return "vegetatif"
+        elif self.umur_hari <= 70:
+            return "berbunga"
+        else:
+            return "berbuah"
+
+    def catat_panen(self, berat_kg):
+        """Tambahkan hasil panen setelah melewati tiga validasi."""
+        if isinstance(berat_kg, bool) or not isinstance(berat_kg, (int, float)):
+            raise ValueError("berat_kg harus berupa angka")
+        if berat_kg <= 0:
+            raise ValueError("berat_kg harus lebih dari 0")
+        if self.cek_fase() != "berbuah":
+            raise ValueError(
+                f"Tanaman masih fase {self.cek_fase()}, belum bisa dipanen"
+            )
+        self.__total_panen_kg += berat_kg
+
     def estimasi_panen(self):
         """Estimasi umur panen (hari). Akan di-override tiap jenis."""
         return 100
@@ -49,6 +72,7 @@ class Cabai:
             "jenis": self.JENIS,
             "umur_hari": self.umur_hari,
             "tinggi_cm": self.tinggi_cm,
+            "fase": self.cek_fase(),
             "estimasi_panen_hari": self.estimasi_panen(),
             "total_panen_kg": self.total_panen_kg,
         }
@@ -75,13 +99,34 @@ class CabaiBesar(Cabai):
         return 105
 
 
+def hitung_total_panen(daftar):
+    """Jumlahkan total panen semua tanaman dalam list (perulangan)."""
+    total = 0.0
+    for cabai in daftar:
+        total += cabai.total_panen_kg
+    return total
+
+
 if __name__ == "__main__":
     # Blok uji sederhana, hanya jalan jika file ini dijalankan langsung
     daftar = [CabaiRawit(1, 30, 25.5), CabaiKeriting(2, 60, 40), CabaiBesar(3, 90, 55.2)]
     for cabai in daftar:
         print(cabai.to_dict())
 
-    try:
-        CabaiRawit(4, -5, 10)
-    except ValueError as e:
-        print("Error:", e)
+    print("--- Uji catat panen ---")
+    daftar[2].catat_panen(12.5)
+    daftar[2].catat_panen(7.5)
+    print("Total panen cabai besar:", daftar[2].total_panen_kg)
+
+    percobaan = [
+        (daftar[0], 5),      # masih fase vegetatif
+        (daftar[2], -3),     # berat negatif
+        (daftar[2], "abc"),  # tipe data salah
+    ]
+    for cabai, berat in percobaan:
+        try:
+            cabai.catat_panen(berat)
+        except ValueError as e:
+            print("Error:", e)
+
+    print("Total panen semua tanaman:", hitung_total_panen(daftar))
